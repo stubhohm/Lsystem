@@ -1,5 +1,7 @@
-from App_Data.plantsettings import PlantSettings
 from App_Data.modules import math, random
+from App_Data.plantsettings import PlantSettings
+from App_Data.branch import Branch
+from App_Data.LindemeyerSettings import Lsystem
 
 class Parser():
     def __init__(self, plant_settings:PlantSettings):
@@ -12,6 +14,9 @@ class Parser():
         self.angle = self.plant_settings.start_angle
         self.frame = self.plant_settings.frame
         self.movement_speed = self.plant_settings.movmement_speed
+        self.current_branch = Branch()
+        self.branch_stack_objects:list = []
+        self.system_settings = Lsystem()
 
     def parse_plant(self):
         for character in self.plant_settings.plant_sequence:
@@ -23,7 +28,12 @@ class Parser():
                 self.angle_growth(character)
             elif character in self.branch_symbols:
                 self.branch_growth(character)
-        return self.lines
+        if self.system_settings.render_lines:
+            return self.lines
+        else:
+            self.current_branch.finalize_branches()
+            self.current_branch.print_branch_tree()
+        
 
     def forward(self, draw:bool):
         start_x, start_y = self.x, self.y
@@ -32,7 +42,10 @@ class Parser():
         new_x = start_x + (self.plant_settings.length * math.cos(math.radians(forward_angle)))
         new_y = start_y + (self.plant_settings.length * math.sin(math.radians(forward_angle)))
         if draw:
-            self.lines.append( ((start_x, start_y), (new_x, new_y)) )
+            if self.system_settings.render_lines:
+                self.lines.append(((start_x, start_y), (new_x, new_y)))
+            else:
+                self.current_branch.lines.append(((start_x, start_y), (new_x, new_y)))
         self.x, self.y = new_x, new_y
 
     def forward_without_drawing(self):
@@ -41,9 +54,13 @@ class Parser():
     def branch_growth(self, character):
         if character == "[":
             self.branch_stack.append((self.x, self.y, self.angle))
+            new_branch = Branch(self.plant_settings.plant_depth)
+            self.current_branch.add_child(new_branch, (self.x, self.y))
+            self.branch_stack_objects.append(self.current_branch)
+            self.current_branch = new_branch
         if character == "]":
             self.x, self.y, self.angle = self.branch_stack.pop()
-
+            self.current_branch = self.branch_stack_objects.pop()
 
     def angle_growth(self, direction:str):
         if direction == "-":

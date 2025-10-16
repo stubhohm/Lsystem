@@ -1,5 +1,5 @@
 from App_Data.constants import HEIGHT, WIDTH
-from App_Data.modules import math
+from App_Data.modules import math, random
 from App_Data.parsing import Parser, PlantSettings
 from App_Data.LindemeyerSettings import Lsystem
 
@@ -7,6 +7,7 @@ class Plant():
     def __init__(self, depth):
         self.system_settings = Lsystem()
         self.animation_frame = 0
+        self.animation_phase = random.uniform(0, 2 * math.pi)
         self.depth = depth
         self.set_starting_conditions()
 
@@ -28,7 +29,7 @@ class Plant():
         self.movement_rate = 1 / (self.system_settings.movement_rate * 10)
         self.cycle_length = int((2 * math.pi) / self.movement_rate)
         self.set_growth_angle(self.initial_growth_angle)
-        self.root_coordinate = self.system_settings.root_coordinate
+        self.root_coordinate = (random.randrange(int(WIDTH/8), int(WIDTH*7/8)), self.system_settings.root_coordinate[1] - (self.depth/10 * HEIGHT))
         self.root_angle = self.system_settings.root_angle
         self.growth_cycle = 0
 
@@ -67,15 +68,25 @@ class Plant():
             self.growth_generation()
 
     def get_plant_settings(self):
-        return PlantSettings(self.root_coordinate, self.length, self.root_angle, self.growth_angle, self.current_structure, self.animation_frame, self.movement_rate)
+        return PlantSettings(
+            self.root_coordinate,
+            self.length,
+            self.root_angle,
+            self.growth_angle,
+            self.current_structure,
+            self.animation_frame,
+            self.movement_rate,
+            self.depth)
 
-    def parse_plant(self)->tuple:
+    def parse_plant(self):
         parser = Parser(self.get_plant_settings())
-        return parser.parse_plant()
+        parser.parse_plant()
+        self.root_branch = parser.current_branch
+        return parser.lines
 
     def animate_plant(self):
         self.animation_frame = (self.animation_frame + 1) % self.cycle_length
-        self.set_growth_angle(self.initial_growth_angle + self.amplitude * math.sin( self.animation_frame * self.movement_rate))
+        self.set_growth_angle(self.initial_growth_angle + self.amplitude * math.sin( self.animation_frame * self.movement_rate + self.animation_phase))
 
     def reset_plant(self):
         self.current_structure = self.starting_axiom
