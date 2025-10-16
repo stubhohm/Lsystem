@@ -1,0 +1,10 @@
+from App_Data.VisualRendering.colors import BLACK, WHITE, SEAWEED_GREEN
+
+WIDTH = 700
+HEIGHT = 800
+FPS = 60
+
+BACKGROUND_COLOR = BLACK
+LINE_COLOR = SEAWEED_GREEN
+
+APP_CAPTION = "Lindemeyer System"
