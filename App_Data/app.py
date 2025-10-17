@@ -39,8 +39,8 @@ class App():
             ### Render via Surfaces
 
     def construct_plants(self):
-        for depth in range(1,2):
-            for i in range(0,1):
+        for depth in range(1,self.system_settings.max_rows):
+            for i in range(0,self.system_settings.max_per_row):
                 self.plants.append(Plant(depth))
         self.plants = list(reversed(self.plants))
 
